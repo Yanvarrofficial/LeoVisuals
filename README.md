@@ -62,12 +62,16 @@
 
 - **Обновление.** При запуске мод спрашивает у GitHub, есть ли новая версия.
 - **Видно друзьям.** По умолчанию выключено. Если включить, на сервер косметики уходят твой ник, UUID, наряд и UUID игроков рядом. Свой наряд сервер хранит до 60 дней без обновления. Выключил показ — запись удаляется, когда ты в мире.
-- **LeoTune.** Поиск музыки, радио и текста песен отправляет запрос в открытые каталоги музыки.
-- **Leopulse.** Работает только после входа в свой аккаунт Leopulse.
+- **LeoTune.** Поиск музыки, радио и текста песен отправляет запрос в открытые каталоги музыки. Для плеера нужны аккаунт Leopulse и подписка LeoTune, первая неделя бесплатная.
+- **Leopulse.** Работает только после входа в свой аккаунт Leopulse. Тогда мод раз в 10 минут проверяет, действует ли Leopulse+, чтобы сказать спасибо.
 - **Вход Microsoft.** Идёт напрямую через серверы Microsoft, Xbox и Minecraft.
 
 > [!WARNING]
 > Никому не отправляй файлы `leovisuals-accounts.dat` и `.leovisuals.key`: в них данные входа.
+
+## Поддержать проект
+
+Все функции и косметика мода бесплатны. Помочь проекту можно подпиской [Leopulse+](https://yanvarrofficial.github.io/leopulse-messanger/#plus) в мессенджере Leopulse. Её бонусы работают в Leopulse, а в моде Лео просто скажет спасибо. Кнопку поддержки можно убрать в настройках мода.
 
 ## Правила серверов
 
@@ -95,7 +99,9 @@
 
 **Install:** get [Fabric Loader](https://fabricmc.net/use/installer/) and [Fabric API](https://modrinth.com/mod/fabric-api) for 1.21.4, download the mod from the [latest release](https://github.com/Yanvarrofficial/LeoVisuals/releases/latest) and put both jars into the `mods` folder. Press **Right Shift** to open the menu.
 
-**Network use:** the mod checks GitHub for updates. Cosmetics sharing is off by default; when enabled it sends your name, UUID, outfit and the UUIDs of nearby players to the mod's server. Music search and Leopulse chats use the internet only when you use them.
+**Network use:** the mod checks GitHub for updates. Cosmetics sharing is off by default; when enabled it sends your name, UUID, outfit and the UUIDs of nearby players to the mod's server. The music player needs a Leopulse account and a LeoTune subscription (the first week is free). Leopulse features go online only after you sign in.
+
+**Support:** every mod feature and cosmetic is free. You can support the project with the Leopulse+ subscription in the Leopulse messenger; its perks work there, not in the mod.
 
 **Made with AI:** the idea, feature choice and testing are by Yanvarr; the code and graphics were made with the help of AI (Claude).
 
