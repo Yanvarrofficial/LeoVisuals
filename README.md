@@ -1,14 +1,14 @@
 <div align="center">
 
-<img src="logo.png" width="128" alt="Логотип Leo Visuals">
+<img src="logo.png" width="128" alt="Логотип LeoVisuals">
 
-# Leo Visuals
+# LeoVisuals
 
-**Визуальный мод для Minecraft 1.21.4: свой HUD, эффекты, шейдеры, косметика и приложения прямо в игре**
+**Визуальный мод для Minecraft от 1.20.1 до 1.21.11: свой HUD, эффекты, шейдеры, косметика и приложения прямо в игре**
 
-![Minecraft 1.21.4](https://img.shields.io/badge/Minecraft-1.21.4-8FDCFF?style=flat-square)
+![Minecraft 1.20.1–1.21.11](https://img.shields.io/badge/Minecraft-1.20.1%E2%80%931.21.11-8FDCFF?style=flat-square)
 ![Fabric](https://img.shields.io/badge/Fabric-0.16.9%2B-8FDCFF?style=flat-square)
-![Java 21](https://img.shields.io/badge/Java-21-8FDCFF?style=flat-square)
+![Java 17 или 21](https://img.shields.io/badge/Java-17%20%2F%2021-8FDCFF?style=flat-square)
 
 [**Скачать последнюю версию**](https://github.com/Yanvarrofficial/LeoVisuals/releases/latest) · [Сообщить об ошибке](https://github.com/Yanvarrofficial/LeoVisuals/issues)
 
@@ -17,7 +17,21 @@
 </div>
 
 > [!NOTE]
-> Мод в бета-тесте. Нашёл ошибку — напиши в [Issues](https://github.com/Yanvarrofficial/LeoVisuals/issues) или нажми на кнопку с жуком в главном меню.
+> Нашёл ошибку — напиши в [Issues](https://github.com/Yanvarrofficial/LeoVisuals/issues) или нажми на кнопку с жуком в главном меню.
+
+## Поддерживаемые версии
+
+Мод работает на Fabric, от Minecraft 1.20.1 до 1.21.11. Для каждой версии игры свой файл:
+
+| Minecraft | Файл | Java | Шейдеры |
+|---|---|---|---|
+| **1.21.11** | `LeoVisuals-…-mc1.21.11.jar` | 21 | нет |
+| **1.21.4** | `LeoVisuals-…-mc1.21.4.jar` | 21 | есть |
+| **1.21.1** | `LeoVisuals-…-mc1.21.1.jar` | 21 | есть |
+| **1.21** | `LeoVisuals-…-mc1.21.jar` | 21 | есть |
+| **1.20.1** | `LeoVisuals-…-mc1.20.1.jar` | 17 или новее | есть |
+
+Версий между ними, например 1.20.4 или 1.21.8, пока нет. На 1.21.11 ещё не работают фильтры для фото и размытие, а камера снаряда открывается на весь экран.
 
 ## Что внутри
 
@@ -41,9 +55,9 @@
 
 ## Установка
 
-1. Установи [Fabric Loader](https://fabricmc.net/use/installer/) для Minecraft **1.21.4**.
-2. Скачай [Fabric API](https://modrinth.com/mod/fabric-api) для 1.21.4.
-3. Скачай `LeoVisuals-…-mc1.21.4.jar` из [последнего релиза](https://github.com/Yanvarrofficial/LeoVisuals/releases/latest).
+1. Установи [Fabric Loader](https://fabricmc.net/use/installer/) для своей версии Minecraft из [таблицы](#поддерживаемые-версии).
+2. Скачай [Fabric API](https://modrinth.com/mod/fabric-api) для той же версии игры.
+3. Скачай мод из [последнего релиза](https://github.com/Yanvarrofficial/LeoVisuals/releases/latest). Версия игры написана в конце имени файла: `mc1.21.4` — для Minecraft 1.21.4.
 4. Положи оба файла в папку `mods` и запусти игру.
 
 Дальше мод сам проверяет, нет ли новой версии. Проверку можно выключить: Приложения → Обновление.
@@ -75,7 +89,7 @@
 
 ## Правила серверов
 
-Мод не показывает игроков сквозь стены и не бьёт за тебя. Но у каждого сервера свои правила: перед игрой проверь, разрешены ли там такие моды, и выключи то, что запрещено.
+Мод не показывает игроков сквозь стены и не бьёт за тебя. Но у каждого сервера свои правила: перед игрой проверь, разрешены ли там такие моды, и выключи то, что запрещено. Чаще всего вопросы бывают к траекториям, смене элитр, Mace Swap и предметам по клавише. Настройка «Только визуал» разом отключает все утилиты.
 
 ## Как сделан мод
 
@@ -89,15 +103,17 @@
 
 Тексты лицензий лежат внутри jar в папке `licenses`.
 
-© Yanvarr, все права защищены. Leo Visuals — не официальный продукт Minecraft, он не одобрен Mojang или Microsoft и не связан с ними.
+© Yanvarr, все права защищены. LeoVisuals — не официальный продукт Minecraft, он не одобрен Mojang или Microsoft и не связан с ними.
 
 ---
 
 ## English
 
-**Leo Visuals** is a client-side visual mod for Minecraft 1.21.4 (Fabric): custom HUD, world and combat effects, shaders, cosmetics and in-game apps. The interface is currently in Russian.
+**LeoVisuals** is a client-side visual mod for Minecraft 1.20.1 to 1.21.11 (Fabric): custom HUD, world and combat effects, shaders, cosmetics and in-game apps. The interface is currently in Russian.
 
-**Install:** get [Fabric Loader](https://fabricmc.net/use/installer/) and [Fabric API](https://modrinth.com/mod/fabric-api) for 1.21.4, download the mod from the [latest release](https://github.com/Yanvarrofficial/LeoVisuals/releases/latest) and put both jars into the `mods` folder. Press **Right Shift** to open the menu.
+**Supported versions:** 1.20.1, 1.21, 1.21.1, 1.21.4 and 1.21.11. Each one has its own jar; versions in between are not supported yet. Shaders, photo filters and blur are not available on 1.21.11.
+
+**Install:** get [Fabric Loader](https://fabricmc.net/use/installer/) and [Fabric API](https://modrinth.com/mod/fabric-api) for your Minecraft version, download the matching jar from the [latest release](https://github.com/Yanvarrofficial/LeoVisuals/releases/latest) and put both jars into the `mods` folder. Press **Right Shift** to open the menu.
 
 **Network use:** the mod checks GitHub for updates. Cosmetics sharing is off by default; when enabled it sends your name, UUID, outfit and the UUIDs of nearby players to the mod's server. The music player needs a Leopulse account and a LeoTune subscription (the first week is free). Leopulse features go online only after you sign in.
 
