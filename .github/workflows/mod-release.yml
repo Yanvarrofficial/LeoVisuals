@@ -1,1 +1,176 @@
+name: Релиз LeoVisuals
+# Как пользоваться: Releases -> Draft a new release -> любой тег (например upload) -> прикрепить архив -> Publish.
+# Скрипт сам распакует архив, создаст правильный релиз, а этот временный удалит.
+# Архив меньше 25 МБ можно просто загрузить в корень репозитория.
+#
+#   3.0.0  релиз            2.2.0  пре-релиз, бета
+#   3.0.1  исправление      2.2.1  пре-релиз, альфа-бета
+on:
+  release:
+    types: [published]
+  push:
+    branches: [main, master]
+    paths: ['*.zip']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: mod-release
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Распаковать архив и выложить релиз
+        shell: python
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          EVENT: ${{ github.event_name }}
+          UPLOAD: ${{ github.event.release.tag_name }}
+        run: |
+          import glob, json, os, re, subprocess, sys, zipfile
 
+          EVENT, UPLOAD = os.environ["EVENT"], os.environ.get("UPLOAD", "")
+          NAME = re.compile(r"^LeoVisuals-(\d+\.\d+\.\d+)-(mc|forge-|neoforge-)(\d+(?:\.\d+)+)\.jar$")
+          LOADERS = {"mc": "Fabric", "forge-": "Forge", "neoforge-": "NeoForge"}
+          META = [("META-INF/neoforge.mods.toml", "neoforge-"), ("META-INF/mods.toml", "forge-"), ("fabric.mod.json", "mc")]
+
+          def stop(text):
+              print(f"::error::{text}")
+              sys.exit(1)
+
+          def gh(*args, check=True):
+              r = subprocess.run(["gh", *args], capture_output=True, text=True)
+              if check and r.returncode:
+                  stop(f"gh {' '.join(args[:3])}: {r.stderr.strip()}")
+              return r
+
+          def numbers(version):
+              return tuple(int(x) for x in version.split("."))
+
+          def inspect(data, name):
+              """Смотрит внутрь файла: загрузчик, номер мода и версия игры."""
+              tmp = "tmp/check.jar"
+              with open(tmp, "wb") as f:
+                  f.write(data)
+              try:
+                  with zipfile.ZipFile(tmp) as z:
+                      inside = set(z.namelist())
+                      meta, mark = next(((m, k) for m, k in META if m in inside), (None, None))
+                      if not meta:
+                          stop(f"{name}: это не мод для Fabric, Forge или NeoForge")
+                      text = z.read(meta).decode("utf-8")
+              except zipfile.BadZipFile:
+                  stop(f"{name}: файл повреждён")
+              if mark == "mc":
+                  j = json.loads(text)
+                  mod, version, game = j.get("id"), j.get("version", ""), str(j.get("depends", {}).get("minecraft", ""))
+                  game = game if re.fullmatch(r"\d+(\.\d+)+", game) else ""
+              else:
+                  one = lambda p: (re.search(p, text) or [None, ""])[1]
+                  mod, version = one(r'modId\s*=\s*"([^"]+)"'), one(r'(?m)^version\s*=\s*"([^"]+)"')
+                  game = one(r'modId\s*=\s*"minecraft"[^\[]*versionRange\s*=\s*"\[([\d.]+)')
+              if mod != "leovisuals":
+                  stop(f"{name}: это другой мод ({mod})")
+              return mark, version, game
+
+          # ---------- архив ----------
+          os.makedirs("tmp/in", exist_ok=True)
+          os.makedirs("tmp/out", exist_ok=True)
+          if EVENT == "release":
+              info = json.loads(gh("release", "view", UPLOAD, "--json", "assets,body").stdout)
+              zips = [a["name"] for a in info["assets"] if a["name"].lower().endswith(".zip")]
+              if not zips:
+                  print("В релизе нет архива, делать нечего")
+                  sys.exit(0)
+              for n in zips:
+                  gh("release", "download", UPLOAD, "--pattern", n, "--dir", "tmp/in", "--clobber")
+              archives, body = [f"tmp/in/{n}" for n in zips], info.get("body") or ""
+          else:
+              archives, body, zips = glob.glob("*.zip"), "", []
+
+          versions, notes = {}, ""
+          used = []
+          for path in archives:
+              with zipfile.ZipFile(path) as z:
+                  jars = [i for i in z.infolist() if i.filename.lower().endswith(".jar") and "__MACOSX" not in i.filename]
+                  if not jars:
+                      continue
+                  used.append(path)
+                  for i in jars:
+                      name = i.filename.replace("\\", "/").split("/")[-1]
+                      data = z.read(i)
+                      mark, version, game = inspect(data, name)
+                      m = NAME.match(name)
+                      if m:
+                          if (m[1], m[2]) != (version, mark):
+                              stop(f"{name}: внутри LeoVisuals {version} для {LOADERS[mark]}, а в имени другое")
+                          game = m[3]
+                      if not game or not re.fullmatch(r"\d+\.\d+\.\d+", version):
+                          stop(f"{name}: не понял версию. Имя должно быть как LeoVisuals-2.2.0-forge-1.20.1.jar")
+                      # такое имя ищут лаунчер и обновление внутри мода
+                      right = f"LeoVisuals-{version}-{mark}{game}.jar"
+                      files = versions.setdefault(version, {})
+                      if right in files and files[right][1] != data:
+                          stop(f"{right} есть в архиве дважды, и файлы разные")
+                      files[right] = (mark, data, numbers(game))
+                  for i in z.infolist():
+                      if not i.is_dir() and re.search(r"(^|/)news\.(md|txt)$", i.filename, re.I):
+                          notes = z.read(i).decode("utf-8-sig").strip()
+          if not versions:
+              stop("В архиве нет файлов LeoVisuals")
+          notes = notes or body.strip()
+
+          # ---------- релизы ----------
+          def kind(version):
+              a, b, c = numbers(version)
+              if b:
+                  return ("альфа-бета", True) if c else ("бета", True)
+              return ("исправление", False) if c else ("", False)
+
+          for version in sorted(versions, key=numbers):
+              files, tag = versions[version], "v" + version
+              word, pre = kind(version)
+              title = f"LeoVisuals {version}" + (f" {word}" if word else "")
+              paths, rows = [], []
+              for right, (mark, data, game) in files.items():
+                  with open("tmp/out/" + right, "wb") as f:
+                      f.write(data)
+                  paths.append("tmp/out/" + right)
+              for mark, loader in LOADERS.items():
+                  games = [".".join(map(str, g)) for g in sorted(g for k, d, g in files.values() if k == mark)]
+                  if games:
+                      rows.append(f"**{loader}:** {', '.join(games)}")
+              with open("tmp/notes.md", "w", encoding="utf-8") as f:
+                  f.write((notes + "\n\n" if notes else "") + "\n\n".join(rows) + "\n")
+
+              old = gh("release", "view", tag, check=False).returncode == 0
+              if not old:   # пока файлы загружаются, релиз скрыт, и лаунчер не увидит его наполовину
+                  gh("release", "create", tag, "--draft", "--target", os.environ["GITHUB_SHA"], "--title", title, "--notes-file", "tmp/notes.md")
+              for i in range(0, len(paths), 10):
+                  gh("release", "upload", tag, *paths[i:i + 10], "--clobber")
+              have = {a["name"] for a in json.loads(gh("release", "view", tag, "--json", "assets").stdout)["assets"]}
+              if set(files) - have:
+                  stop(f"Не загрузились: {', '.join(sorted(set(files) - have))}")
+              edit = ["release", "edit", tag, "--draft=false", "--title", title, f"--prerelease={str(pre).lower()}", "--notes-file", "tmp/notes.md"]
+              if not pre:   # последним считаем самый новый обычный релиз
+                  rest = json.loads(gh("release", "list", "--limit", "100", "--json", "tagName,isPrerelease,isDraft").stdout)
+                  others = [numbers(r["tagName"][1:]) for r in rest if not r["isPrerelease"] and not r["isDraft"] and re.fullmatch(r"v\d+\.\d+\.\d+", r["tagName"])]
+                  edit.append(f"--latest={str(all(numbers(version) >= o for o in others)).lower()}")
+              gh(*edit)
+              print(f"::notice::{title}: файлов {len(files)}")
+
+          # ---------- уборка ----------
+          if EVENT == "release":
+              if UPLOAD.lstrip("vV") in versions and UPLOAD.startswith("v"):
+                  for n in zips:
+                      gh("release", "delete-asset", UPLOAD, n, "--yes")
+              else:
+                  gh("release", "delete", UPLOAD, "--cleanup-tag", "--yes")
+          else:
+              clean = """git config user.name 'github-actions[bot]'
+              git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+              git rm -q -- "$@" && git commit -q -m 'Архив выложен в релиз' && git push -q"""
+              if subprocess.run(["bash", "-c", clean, "bash", *used]).returncode:
+                  print("::warning::Релиз готов, но архив из репозитория убрать не вышло. Удали его сам")
